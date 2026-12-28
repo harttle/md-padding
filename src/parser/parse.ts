@@ -157,7 +157,8 @@ export function parse (str: string, options: NormalizedPadMarkdownOptions): Docu
         i += 2
         push(State.ImageReferingUrl)
       } else {
-        resolve(Punctuation.create('!'), new SquareQuoted(imageText))
+        const target = imageText.map(x => x.toMarkdown()).join('')
+        resolve(new ReferenceImage(imageText, target, undefined, true))
         i++
       }
     }

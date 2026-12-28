@@ -120,6 +120,52 @@ describe('parse()', () => {
         text: 'foo'
       })
     })
+
+    it('should parse shortcut reference image', () => {
+      const doc = parse('![logo]', options)
+      expect(doc.children).toHaveLength(1)
+
+      const [image] = doc.children
+      expect(image).toMatchObject({
+        kind: NodeKind.ReferenceImage,
+        target: 'logo'
+      })
+      expect(image.toMarkdown()).toEqual('![logo]')
+      expect(image.children).toHaveLength(1)
+
+      const [text] = image.children
+      expect(text).toMatchObject({
+        kind: NodeKind.AlphabetNumeric,
+        text: 'logo'
+      })
+    })
+
+    it('should parse shortcut reference image followed by its definition', () => {
+      const doc = parse('![logo]\n\n[logo]: /logo.png', options)
+
+      const image = doc.children.find(n => n.kind === NodeKind.ReferenceImage)
+      expect(image).toBeDefined()
+      expect(image).toMatchObject({
+        kind: NodeKind.ReferenceImage,
+        target: 'logo'
+      })
+      expect(image!.toMarkdown()).toEqual('![logo]')
+
+      const def = doc.children.find(n => n.kind === NodeKind.ReferenceDefinition)
+      expect(def).toBeDefined()
+    })
+
+    it('should not treat explicit ![logo][logo] as shortcut', () => {
+      const doc = parse('![logo][logo]', options)
+      expect(doc.children).toHaveLength(1)
+
+      const [image] = doc.children
+      expect(image).toMatchObject({
+        kind: NodeKind.ReferenceImage,
+        target: 'logo'
+      })
+      expect(image.toMarkdown()).toEqual('![logo][logo]')
+    })
   })
 
   describe('ReferenceLink', () => {
