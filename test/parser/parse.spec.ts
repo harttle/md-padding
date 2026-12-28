@@ -533,6 +533,52 @@ describe('parse()', () => {
         text: 'important'
       })
     })
+    it('should allow nested strong', () => {
+      const doc = parse('*italic with **bold** inside*', options)
+      expect(doc.children).toHaveLength(1)
+
+      const emphasis = doc.children[0]
+      expect(emphasis).toMatchObject({
+        kind: NodeKind.Emphasis
+      })
+      expect(emphasis.toMarkdown()).toEqual('*italic with **bold** inside*')
+
+      const strong = emphasis.children.find(n => n.kind === NodeKind.Strong)
+      expect(strong).toBeDefined()
+      expect(strong).toMatchObject({
+        kind: NodeKind.Strong
+      })
+      expect(strong!.toMarkdown()).toEqual('**bold**')
+      expect(strong!.children).toHaveLength(1)
+      expect(strong!.children[0]).toMatchObject({
+        kind: NodeKind.AlphabetNumeric,
+        text: 'bold'
+      })
+      const words = emphasis.children
+        .filter(n => n.kind === NodeKind.AlphabetNumeric)
+        .map(n => (n as any).text)
+      expect(words).toEqual(['italic', 'with', 'inside'])
+    })
+    it('should correctly pair multiple ** inside emphasis', () => {
+      const doc = parse('*a**b**c**d**e*', options)
+      expect(doc.children).toHaveLength(1)
+
+      const emphasis = doc.children[0]
+      expect(emphasis).toMatchObject({
+        kind: NodeKind.Emphasis
+      })
+      expect(emphasis.toMarkdown()).toEqual('*a**b**c**d**e*')
+
+      const strongs = emphasis.children.filter(n => n.kind === NodeKind.Strong)
+      expect(strongs).toHaveLength(2)
+      expect(strongs[0].toMarkdown()).toEqual('**b**')
+      expect(strongs[1].toMarkdown()).toEqual('**d**')
+    })
+    it('should force-close nested unterminated strong inside emphasis', () => {
+      const doc = parse('*italic with **bold', options)
+      expect(doc.toMarkdown()).toContain('**')
+      expect(doc.toMarkdown().startsWith('*')).toBe(true)
+    })
   })
 
   describe('Quoted', () => {

@@ -224,7 +224,7 @@ export function parse (str: string, options: NormalizedPadMarkdownOptions): Docu
       resolve(new Emphasis(popNodes(), emphasisDelimiter))
       i++
     }
-    else if (state === State.Emphasis && c === emphasisDelimiter && c === '*') {
+    else if (state === State.Emphasis && c === emphasisDelimiter && c === '*' && !(c2 === '**' && allow(NodeKind.Strong))) {
       resolve(new Emphasis(popNodes(), emphasisDelimiter))
       i++
     }
