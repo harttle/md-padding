@@ -1,3 +1,10 @@
+## [1.10.1](https://github.com/harttle/md-padding/compare/v1.10.0...v1.10.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* should parse shortcut reference image; emphasis should allow nested strong ([#61](https://github.com/harttle/md-padding/issues/61)) ([84a6372](https://github.com/harttle/md-padding/commit/84a637227a6f39e29b8b19a4ce4f89e975f0aa54))
+
 # [1.10.0](https://github.com/harttle/md-padding/compare/v1.9.2...v1.10.0) (2026-10-27)
 
 
