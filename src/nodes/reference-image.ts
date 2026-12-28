@@ -7,7 +7,8 @@ export class ReferenceImage implements Node {
   constructor (
     public readonly children: Node[],
     public readonly target: string,
-    public readonly attributes?: string) {}
+    public readonly attributes?: string,
+    public readonly isShortcut: boolean = false) {}
 
   text () {
     return this.children.map(x => x.toMarkdown()).join('')
@@ -15,6 +16,8 @@ export class ReferenceImage implements Node {
 
   toMarkdown () {
     const attr = this.attributes === undefined ? '' : `{${this.attributes}}`
-    return `![${this.text()}][${this.target}]${attr}`
+    return this.isShortcut
+      ? `![${this.text()}]${attr}`
+      : `![${this.text()}][${this.target}]${attr}`
   }
 }

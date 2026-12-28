@@ -183,6 +183,10 @@ describe('padding()', () => {
       expect(padMarkdown("I can't do~~this~~anymore."))
         .toEqual("I can't do ~~this~~ anymore.")
     })
+    it('should pad nested strong inside emphasis correctly', () => {
+      expect(padMarkdown('这是*斜体**粗体**文字*'))
+        .toEqual('这是 *斜体 **粗体** 文字*')
+    })
   })
 
   describe('links', () => {
